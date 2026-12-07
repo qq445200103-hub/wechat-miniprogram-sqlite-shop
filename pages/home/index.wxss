@@ -1,0 +1,100 @@
+.tea-breeze {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tea-breeze-track {
+  position: absolute;
+  top: 59%;
+  left: -144rpx;
+  width: 136rpx;
+  height: 52rpx;
+  opacity: 0;
+  animation: tea-breeze-drift 2400ms ease-in-out 160ms 1 both;
+}
+
+.tea-breeze-leaf {
+  position: absolute;
+  top: 5rpx;
+  right: 0;
+  width: 64rpx;
+  height: 30rpx;
+  border-radius: 96% 6% 90% 12%;
+  background: linear-gradient(155deg, #c0d795 4%, #7f9d56 52%, #385c3c 56%, #4f783d 100%);
+  box-shadow: 0 2rpx 8rpx #183e325c;
+}
+
+.tea-breeze-vein {
+  position: absolute;
+  top: 16rpx;
+  left: 7rpx;
+  width: 51rpx;
+  height: 1rpx;
+  background: #e4ebbaaa;
+  transform: rotate(-19deg);
+}
+
+.tea-breeze-dust {
+  position: absolute;
+  border-radius: 50%;
+  background: #eee5bb;
+}
+
+.tea-breeze-dust-near {
+  left: 59rpx;
+  top: 18rpx;
+  width: 5rpx;
+  height: 5rpx;
+  opacity: 0.7;
+}
+
+.tea-breeze-dust-upper {
+  left: 45rpx;
+  top: 5rpx;
+  width: 4rpx;
+  height: 4rpx;
+  opacity: 0.52;
+}
+
+.tea-breeze-dust-lower {
+  left: 31rpx;
+  top: 31rpx;
+  width: 5rpx;
+  height: 5rpx;
+  opacity: 0.42;
+}
+
+.tea-breeze-dust-far {
+  left: 12rpx;
+  top: 23rpx;
+  width: 3rpx;
+  height: 3rpx;
+  opacity: 0.34;
+}
+
+@keyframes tea-breeze-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 26rpx) rotate(-14deg);
+    animation-timing-function: ease-out;
+  }
+  18% {
+    opacity: 0.94;
+    transform: translate(185rpx, 4rpx) rotate(10deg);
+  }
+  43% {
+    transform: translate(410rpx, -38rpx) rotate(-17deg);
+  }
+  69% {
+    transform: translate(645rpx, 3rpx) rotate(11deg);
+  }
+  82% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(910rpx, -24rpx) rotate(-8deg);
+  }
+}

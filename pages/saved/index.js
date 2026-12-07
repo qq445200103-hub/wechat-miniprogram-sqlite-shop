@@ -1,0 +1,1 @@
+const C=require('../../utils/common');Page(Object.assign({},C.handlers,{data:{products:[]},onShow(){this.refresh();C.syncContent().then(()=>this.refresh());},refresh(){this.setData({products:C.products(C.D.products.filter(p=>C.saved().indexOf(p.id)>=0))});},clear(){C.write('saved',[]);this.refresh();wx.showToast({title:'茶单已清空',icon:'none'});}}));

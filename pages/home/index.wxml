@@ -1,0 +1,25 @@
+<import src="../../components/cards.wxml"/>
+<view class="brand-bar"><image src="/assets/logo.png" mode="aspectFit"/><text>茶旅文化馆</text><navigator url="/pages/saved/index">我的茶单 ↗</navigator></view>
+<view class="hero">
+  <image class="hero-image" src="/assets/hero.jpg" mode="aspectFill"/>
+  <view class="hero-shade"/>
+  <view wx:if="{{teaBreezeVisible}}" class="tea-breeze" aria-hidden="true">
+    <view class="tea-breeze-track" bindanimationend="finishTeaBreeze">
+      <view class="tea-breeze-leaf"><view class="tea-breeze-vein"/></view>
+      <view class="tea-breeze-dust tea-breeze-dust-near"/>
+      <view class="tea-breeze-dust tea-breeze-dust-upper"/>
+      <view class="tea-breeze-dust tea-breeze-dust-lower"/>
+      <view class="tea-breeze-dust tea-breeze-dust-far"/>
+    </view>
+  </view>
+  <view class="hero-poem serif">山水有来处<text>一叶见安化</text></view>
+  <text class="hero-caption">ANHUA · XIANXI / 茶山印象</text>
+</view>
+<view class="home-copy padded"><view class="eyebrow">湖南 · 安化 · 仙溪</view><view class="hero-title serif">把茶山的四季，<text>慢慢讲给你听。</text></view><view class="muted copy">在一片茶叶里，遇见山水、手艺与乡土。<text>欢迎走进青禾茶业示例茶旅文化馆。</text></view><view class="actions"><button class="primary" bindtap="go" data-page="culture">循茶入馆 →</button><button class="text-button" bindtap="go" data-page="tea">选一份茶礼 ↗</button></view></view>
+<view class="guide-grid padded"><view bindtap="go" data-page="garden"><text class="eyebrow">01</text><text class="serif">看茶山</text><text class="small muted">真实茶园，四时风物</text></view><view bindtap="go" data-page="culture"><text class="eyebrow">02</text><text class="serif">识贡茶</text><text class="small muted">地方记忆，慢慢读懂</text></view><view bindtap="go" data-page="tea"><text class="eyebrow">03</text><text class="serif">选茶礼</text><text class="small muted">把安化的味道带回家</text></view><view bindtap="go" data-page="visit"><text class="eyebrow">04</text><text class="serif">访四保</text><text class="small muted">为相遇留个计划</text></view></view>
+<view class="section padded"><image class="wide-photo" src="/assets/tea-people.jpg" mode="aspectFill"/><view class="eyebrow gap">THE PLACE WE CALL HOME</view><view class="section-title serif">先认识一片土地，<text>再认识一杯茶。</text></view><view class="copy muted">青禾茶业示例和自家的菁菁家庭农场一起，把茶山与乡土风物收进这座线上文化馆，邀请你慢慢认识。</view><button class="text-button" bindtap="go" data-page="about">认识青禾茶业示例 →</button></view>
+<view class="section padded tinted"><view class="eyebrow">TEA COLLECTION / 茶礼</view><view class="section-title serif">把一份安化，带回日常。</view><template is="products" data="{{products:products}}"/><button class="text-button" bindtap="go" data-page="tea">浏览全部茶礼 →</button><view class="fine">历史资料注明出处，商品信息以当前确认资料为准。</view></view>
+<view class="dark-section padded"><view class="eyebrow">CULTURE / 贡茶记忆</view><view class="section-title serif">茶有来处，<text>也有故事。</text></view><view class="copy">一个名字、一方界碑、一门手艺。<text>顺着四示例茗茶茶的线索，走进地方记忆。</text></view><button class="light-link" bindtap="go" data-page="culture">打开文化广场 →</button></view>
+<view class="section padded"><view class="eyebrow">TEA JOURNAL / 茶事札记</view><view class="section-title serif">给日子，留一点茶的时间。</view><template is="articles" data="{{articles:articles}}"/></view>
+<view class="padded section tinted"><view class="eyebrow">MEET IN THE TEA FIELD</view><view class="section-title serif">下一次，在茶山见。</view><view class="copy muted">先记下你的想法，再一起商议接待安排。</view><button class="primary" bindtap="go" data-page="visit">整理到访计划 →</button></view>
+<view class="footer">青禾茶业示例 · 茶旅文化馆<text>茶单与计划仅保存在本机</text></view>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>小茶灵商品管理</title>
+  <style>
+    body { margin: 0; font-family: "Microsoft YaHei", sans-serif; background: #f6f3ec; color: #263d33; }
+    header, main { padding: 24px 32px; }
+    header { background: #183e32; color: #f8f6ee; }
+    h1 { font-weight: 400; font-size: 28px; margin: 0 0 8px; }
+    p { color: #5d675c; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border-bottom: 1px solid #e4e0d4; padding: 8px; text-align: left; font-size: 14px; vertical-align: top; }
+    input, select, button, textarea { font: inherit; padding: 8px; }
+    button { background: #183e32; color: #f8f6ee; border: 0; cursor: pointer; }
+    .ghost { background: transparent; color: #183e32; border-bottom: 1px solid #a78b59; }
+    .warn { background: #fff8e8; padding: 12px 16px; }
+    form.inline { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    #login { max-width: 360px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>小茶灵商品管理</h1>
+    <div>只监听这台电脑。改价会留下记录。没有微信支付验签结果时，不能标成已付款或已退款。</div>
+  </header>
+  <main>
+    <section id="login">
+      <h2>管理员登录</h2>
+      <input id="password" type="password" placeholder="管理员口令" autocomplete="current-password">
+      <button id="enter">进入</button>
+      <p id="login-error"></p>
+    </section>
+    <section id="desk" hidden>
+      <h2>微信支付</h2>
+      <p id="pay-status" class="warn">正在读取本机支付配置。</p>
+      <form class="inline" id="pay-config">
+        <input name="apiV3Key" type="password" placeholder="新的 APIv3 密钥" autocomplete="off">
+        <input name="appSecret" type="password" placeholder="小程序 AppSecret" autocomplete="off">
+        <input name="notifyUrl" placeholder="https 回调地址" autocomplete="off">
+        <label><input name="keyResetConfirmed" type="checkbox">已重置曾暴露的 APIv3 密钥</label>
+        <button>保存在这台电脑</button>
+      </form>
+      <p>密钥只写入本机 server/secrets.local.json，页面不会回显，也不会进入 Git。</p>
+      <button type="button" id="backup">备份本机数据库</button>
+      <p id="backup-note"></p>
+      <h2>改价记录</h2>
+      <table id="audit"></table>
+      <h2>新增商品</h2>
+      <form class="inline" id="create">
+        <input name="name" placeholder="名称" required>
+        <input name="weight" placeholder="规格" required>
+        <input name="priceYuan" placeholder="售价（元）" required>
+        <input name="stock" placeholder="库存" required>
+        <input name="year" placeholder="年份，可空">
+        <button>新增并先下架</button>
+      </form>
+      <h2>商品</h2>
+      <table id="products"></table>
+      <h2>订单</h2>
+      <table id="orders"></table>
+    </section>
+  </main>
+  <script>
+    let token = '';
+    const login = document.querySelector('#login');
+    const desk = document.querySelector('#desk');
+    async function api(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', Authorization: token ? 'Bearer ' + token : '', ...(options.headers || {}) }
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || '操作没有完成');
+      return data;
+    }
+    document.querySelector('#enter').onclick = async () => {
+      try {
+        const data = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.querySelector('#password').value }) });
+        token = data.token;
+        login.hidden = true;
+        desk.hidden = false;
+        await refresh();
+      } catch (error) {
+        document.querySelector('#login-error').textContent = error.message;
+      }
+    };
+    document.querySelector('#create').onsubmit = async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const yuan = Number(form.priceYuan.value);
+      await api('/api/admin/products', { method: 'POST', body: JSON.stringify({
+        name: form.name.value, weight: form.weight.value, priceCents: Math.round(yuan * 100), stock: Number(form.stock.value), year: form.year.value
+      }) });
+      form.reset();
+      await refresh();
+    };
+    async function payStatus() {
+      const status = await api('/api/admin/pay-status');
+      document.querySelector('#pay-status').textContent = status.ready ? '微信支付配置完整。仍要等微信验签通过后，订单才会变成已支付。' : '还不能收款：' + (status.reasons || []).join('；');
+    }
+    document.querySelector('#pay-config').onsubmit = async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const payload = { notifyUrl: form.notifyUrl.value, keyResetConfirmed: form.keyResetConfirmed.checked };
+      if (form.apiV3Key.value) payload.apiV3Key = form.apiV3Key.value;
+      if (form.appSecret.value) payload.appSecret = form.appSecret.value;
+      try {
+        await api('/api/admin/pay-config', { method: 'POST', body: JSON.stringify(payload) });
+        form.apiV3Key.value = '';
+        form.appSecret.value = '';
+        await payStatus();
+      } catch (error) {
+        document.querySelector('#pay-status').textContent = error.message;
+      }
+    };
+    document.querySelector('#backup').onclick = async () => {
+      try {
+        const saved = await api('/api/admin/backup', { method: 'POST', body: '{}' });
+        document.querySelector('#backup-note').textContent = '已复制到本机 server/data/backups/' + saved.file + '，没有上传。';
+      } catch (error) {
+        document.querySelector('#backup-note').textContent = error.message;
+      }
+    };
+    async function refresh() {
+      const catalog = await api('/api/admin/products');
+      const orders = await api('/api/admin/orders');
+      const audit = await api('/api/admin/audit');
+      await payStatus();
+      document.querySelector('#products').innerHTML = '<tr><th>商品</th><th>规格</th><th>售价</th><th>库存</th><th>状态</th><th></th></tr>' + catalog.products.map(item => `
+        <tr data-id="${item.id}">
+          <td><input value="${item.name.replaceAll('"', '&quot;')}" data-field="name" ${item.priceLocked ? '' : ''}></td>
+          <td><input value="${item.weight}" data-field="weight"></td>
+          <td><input data-field="priceYuan" value="${item.priceCents / 100}">${item.priceLocked ? '<br>老板确认价，改动会记日志' : ''}</td>
+          <td><input data-field="stock" value="${item.stock ?? ''}"></td>
+          <td>${item.unavailable ? '暂无货' : (item.onShelf ? '上架' : '下架')}<br><input data-field="year" value="${item.year || ''}" placeholder="年份"></td>
+          <td>
+            <button data-act="save">保存</button>
+            <button class="ghost" data-act="shelf">${item.onShelf ? '下架' : '上架'}</button>
+            <button class="ghost" data-act="stockout">${item.unavailable ? '改为有货' : '改为暂无货'}</button>
+          </td>
+        </tr>`).join('');
+      document.querySelector('#orders').innerHTML = orders.orders.length ? '<tr><th>单号</th><th>状态</th><th>金额</th><th>收货</th></tr>' + orders.orders.map(order =>
+        `<tr><td>${order.id}</td><td>${order.status}<br>${order.paid ? '服务器已确认收款' : '未真实支付'}</td><td>${order.amountCents / 100} 元</td><td>${order.address.receiver} ${order.address.phone}<br>${order.address.region}${order.address.detail}</td></tr>`
+      ).join('') : '<tr><td>还没有订单</td></tr>';
+      document.querySelector('#audit').innerHTML = '<tr><th>时间</th><th>动作</th><th>商品</th><th>改前（分）</th><th>改后（分）</th></tr>' + (audit.entries.length ? audit.entries.map(entry =>
+        `<tr><td>${entry.at}</td><td>${entry.action}</td><td>${entry.productId}</td><td>${entry.beforeCents}</td><td>${entry.afterCents}</td></tr>`
+      ).join('') : '<tr><td colspan="5">还没有改价记录</td></tr>');
+    }
+    document.querySelector('#products').onclick = async (event) => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      const row = button.closest('tr');
+      const id = row.dataset.id;
+      const value = field => row.querySelector(`[data-field="${field}"]`)?.value;
+      const body = { name: value('name'), weight: value('weight'), year: value('year'), stock: Number(value('stock')) };
+      if (value('priceYuan') != null) body.priceCents = Math.round(Number(value('priceYuan')) * 100);
+      if (button.dataset.act === 'shelf') body.onShelf = button.textContent !== '下架';
+      if (button.dataset.act === 'stockout') body.unavailable = button.textContent !== '改为有货';
+      try {
+        await api('/api/admin/products/' + id, { method: 'PATCH', body: JSON.stringify(body) });
+        await refresh();
+      } catch (error) {
+        alert(error.message);
+      }
+    };
+  </script>
+</body>
+</html>

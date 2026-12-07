@@ -1,0 +1,6 @@
+<import src="../../components/cards.wxml"/>
+<view class="padded page-heading"><view class="eyebrow">THE TEA COLLECTION</view><view class="page-title serif">一份茶礼，<text>一份安化的心意。</text></view><view class="copy muted">从喜欢的风味开始，认识一款有来处的茶。</view><navigator class="text-link" url="/pages/cart/index">查看购物车 →</navigator><navigator class="text-link" url="/pages/saved/index">查看我的茶单 →</navigator></view>
+<view class="padded"><view class="filters"><button wx:for="{{categories}}" wx:key="*this" class="{{item===category?'active':''}}" data-category="{{item}}" bindtap="filter">{{item}}</button></view><input class="search" placeholder="搜索茶名或风味" value="{{keyword}}" bindinput="search"/>
+<navigator wx:if="{{category==='风物'}}" class="harvest" url="/pages/peanut/index"><view class="eyebrow">LOCAL HARVEST</view><view class="section-title serif">安化小籽花生</view><view class="copy muted">茶山之外，还有乡土的滋味。</view><view class="text-link">阅读风物资料 →</view></navigator>
+<view><view class="fine">共 {{products.length}} 款商品</view><template is="products" data="{{products:products}}"/><view class="empty" wx:if="{{!products.length}}">暂时没有找到这款商品，换个词试试。</view></view>
+<view class="notice">商品资料由运营方维护。历史资料注明出处，展示价经确认后显示。当前目录不直接生成订单。</view></view>

@@ -1,0 +1,60 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/tea/index",
+    "pages/culture/index",
+    "pages/visit/index",
+    "pages/product/index",
+    "pages/cart/index",
+    "pages/address/index",
+    "pages/orders/index",
+    "pages/privacy/index",
+    "pages/article/index",
+    "pages/garden/index",
+    "pages/about/index",
+    "pages/saved/index",
+    "pages/plan/index",
+    "pages/peanut/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "青禾茶业示例 · 茶旅文化馆",
+    "navigationBarBackgroundColor": "#f6f3ec",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f3ec",
+    "enablePullDownRefresh": true
+  },
+  "tabBar": {
+    "color": "#8a9284",
+    "selectedColor": "#183e32",
+    "backgroundColor": "#f6f3ec",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "入馆",
+        "iconPath": "assets/tab-home.png",
+        "selectedIconPath": "assets/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/tea/index",
+        "text": "选茶礼",
+        "iconPath": "assets/tab-tea.png",
+        "selectedIconPath": "assets/tab-tea-active.png"
+      },
+      {
+        "pagePath": "pages/culture/index",
+        "text": "文化广场",
+        "iconPath": "assets/tab-culture.png",
+        "selectedIconPath": "assets/tab-culture-active.png"
+      },
+      {
+        "pagePath": "pages/visit/index",
+        "text": "访茶山",
+        "iconPath": "assets/tab-visit.png",
+        "selectedIconPath": "assets/tab-visit-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
